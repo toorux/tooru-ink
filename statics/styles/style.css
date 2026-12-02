@@ -389,13 +389,182 @@ body.mori {
     height: 100dvh;
 }
 
+/* ===== 初始加载屏（渐变背景 + 浮叶 + 进度条 + 迎风吹散入场） ===== */
+.mori .preloader {
+    z-index: 3000;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    pointer-events: none;
+    overflow: hidden;
+    perspective: 960px;
+}
+
+.mori .preloader-leaf-wrap {
+    position: relative;
+    z-index: 2;
+    transform-style: preserve-3d;
+    will-change: transform, opacity;
+}
+
+.mori .preloader-wind {
+    position: absolute;
+    width: min(92vw, 880px);
+    height: auto;
+    z-index: 1;
+    pointer-events: none;
+    overflow: visible;
+    opacity: 0;
+}
+
+.mori .preloader.is-blowing .preloader-wind {
+    opacity: 1;
+}
+
+.mori .preloader-wind .wind-line {
+    stroke: rgba(196, 250, 226, 0.34);
+    stroke-width: 1.3;
+    stroke-linecap: round;
+    stroke-dasharray: 220 900;
+    stroke-dashoffset: 220;
+}
+
+.mori .preloader-wind .wind-line-2 {
+    stroke: rgba(196, 250, 226, 0.22);
+    stroke-width: 1;
+    stroke-dasharray: 170 900;
+    stroke-dashoffset: 170;
+}
+
+.mori .preloader-wind .wind-line-3 {
+    stroke: rgba(196, 250, 226, 0.18);
+    stroke-width: 0.9;
+    stroke-dasharray: 140 900;
+    stroke-dashoffset: 140;
+}
+
+.mori .preloader.is-blowing .wind-line-1 {
+    animation: windSweep 680ms cubic-bezier(0.22, 0.08, 0.4, 1) 40ms forwards;
+}
+
+.mori .preloader.is-blowing .wind-line-2 {
+    animation: windSweep 640ms cubic-bezier(0.22, 0.08, 0.4, 1) 90ms forwards;
+}
+
+.mori .preloader.is-blowing .wind-line-3 {
+    animation: windSweep 700ms cubic-bezier(0.22, 0.08, 0.4, 1) 130ms forwards;
+}
+
+@keyframes windSweep {
+    0% {
+        stroke-dashoffset: 220;
+        opacity: 0;
+    }
+    22% {
+        opacity: 1;
+    }
+    75% {
+        opacity: 0.7;
+    }
+    100% {
+        stroke-dashoffset: -860;
+        opacity: 0;
+    }
+}
+
+.mori .preloader-leaf {
+    display: block;
+    width: clamp(74px, 12.5vh, 110px);
+    height: auto;
+    user-select: none;
+    -webkit-user-drag: none;
+    filter: hue-rotate(30deg) brightness(96%) saturate(86%) drop-shadow(0 18px 28px rgba(0, 14, 26, 0.42));
+}
+
+.mori .preloader-track {
+    width: clamp(128px, 22vw, 188px);
+    height: 2px;
+    margin-top: 28px;
+    border-radius: 999px;
+    background: rgba(147, 224, 194, 0.16);
+    overflow: hidden;
+    transition: opacity 320ms ease, transform 320ms ease;
+}
+
+.mori .preloader-bar {
+    width: 100%;
+    height: 100%;
+    border-radius: 999px;
+    transform-origin: left center;
+    transform: scaleX(0);
+    background: linear-gradient(90deg, rgba(147, 224, 194, 0.45), #b2fad8);
+    box-shadow: 0 0 10px rgba(168, 245, 210, 0.55);
+}
+
+.mori .preloader.is-blowing .preloader-track {
+    opacity: 0;
+    transform: translateY(6px);
+}
+
+/* 初始态隐藏内部画幅与内容，待叶子吹走时依次优雅浮现 */
+body.mori.is-loading .mori-clip,
+body.mori.is-loading .body-stage,
+body.mori.is-loading .footer,
+body.mori.is-loading #leaves0 {
+    opacity: 0;
+    pointer-events: none;
+}
+
+body.mori.is-loading #mori {
+    transform: scale(0.968);
+}
+
+body.mori.is-loading .body {
+    transform: translateY(10px);
+}
+
+body.mori .mori-clip {
+    transition: opacity 920ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+body.mori #mori {
+    transition: transform 1050ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+body.mori .body-stage {
+    transition: opacity 860ms cubic-bezier(0.22, 1, 0.36, 1) 180ms;
+}
+
+body.mori .body {
+    transition: transform 920ms cubic-bezier(0.22, 1, 0.36, 1) 180ms;
+}
+
+body.mori .footer,
+body.mori #leaves0 {
+    transition: opacity 780ms ease 260ms;
+}
+
+.mori ::selection {
+    background: rgba(147, 224, 194, 0.28);
+    color: #eafff6;
+}
+
 .mori a {
     -webkit-tap-highlight-color: transparent;
+    color: #8fd4dc;
+    filter: none;
+}
+
+.mori a:hover {
+    color: #a8f5d2;
+    filter: none;
 }
 
 .mori .me .content {
     padding: 7.5vh 5.5vw 13vh 0;
     text-align: right;
+    color: #93e0c2;
     text-shadow: 0 2px 16px rgba(0, 18, 30, 0.72);
 }
 
@@ -449,12 +618,12 @@ body.mori {
 }
 
 .mori .info h3 {
-    font-size: 12px;
+    font-size: clamp(13px, 1.35vh, 14.5px);
     font-weight: 500;
     line-height: 1.6;
     letter-spacing: 0.28em;
     margin: 0 -0.68em 8px 0;
-    opacity: 0.68;
+    opacity: 0.72;
 }
 
 .mori .links {
@@ -462,7 +631,7 @@ body.mori {
 }
 
 .mori .info .links a {
-    font-size: clamp(12px, 1.45vh, 14.5px);
+    font-size: clamp(14.5px, 1.75vh, 17.5px);
     letter-spacing: 0.14em;
     margin-right: -0.14em;
     padding-bottom: 4px;
@@ -499,9 +668,11 @@ body.mori {
 .mori .v-q {
     text-combine-upright: all;
     -webkit-text-combine: horizontal;
+    margin-bottom: 0.34em;
 }
 
 .mori .footer {
+    color: #93e0c2;
     font-size: 12px;
     letter-spacing: 0.08em;
     opacity: 0.74;

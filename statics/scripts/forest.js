@@ -139,6 +139,7 @@ class WebGLForestCanvas {
     constructor(container, items) {
         this.gl = null;
         this.program = null;
+        this.ready = Promise.resolve();
         // 按绘制先后顺序排列的渲染项（灌木 / 无限树林带 / 光束）
         this.renderQueue = [];
         this.cw = 0;
@@ -168,7 +169,7 @@ class WebGLForestCanvas {
             window.addEventListener("resize", this.onWindowResize, { passive: true });
         }
         if (this.gl) {
-            this.loadAll(items);
+            this.ready = this.loadAll(items);
         }
     }
     initGL() {
@@ -222,7 +223,7 @@ class WebGLForestCanvas {
             "u_parallaxX", "u_offsetX", "u_repeatX", "u_scaleY",
             "u_anchorBottom", "u_bendAmp", "u_bendPower", "u_swayFreq",
             "u_waveFreq", "u_flutter", "u_phase", "u_lightAspect",
-            "u_viewAspect", "u_treeRect", "u_flipX", "u_fogAmount",
+            "u_viewAspect", "u_treeRect", "u_flipX", "u_lean", "u_fogAmount",
             "u_rayOrigin", "u_rayWidths", "u_rayBottomY", "u_dofBlur",
         ];
         for (const name of uniformNames) {
@@ -708,18 +709,58 @@ class WebGLForestCanvas {
         }
         return sprites.length - 1;
     }
+    /**
+     * 反重复抽选（结合随机镜像翻转）：
+     * - 绝不连续生成同一树形（sprites.length > 1 时）
+     * - 若该树形近期已出现过，强制取反方向 flipX，真正发挥 2x 镜像素材量
+     */
+    pickNonRepeatingVariant(band) {
+        const sprites = band.sprites;
+        const recent = band.trees.slice(-3);
+        const lastTree = recent.length > 0 ? recent[recent.length - 1] : null;
+        const prevTree = recent.length > 1 ? recent[recent.length - 2] : null;
+        let chosenIndex = this.pickWeightedSpriteIndex(sprites);
+        if (sprites.length > 1) {
+            for (let attempt = 0; attempt < 8; attempt++) {
+                const cand = this.pickWeightedSpriteIndex(sprites);
+                if (lastTree && cand === lastTree.spriteIndex) {
+                    continue;
+                }
+                // 有 3 种及以上素材时，也尽量避开倒数第二棵的同款树形
+                if (sprites.length >= 3 && prevTree && cand === prevTree.spriteIndex && attempt < 5) {
+                    continue;
+                }
+                chosenIndex = cand;
+                break;
+            }
+            if (lastTree && chosenIndex === lastTree.spriteIndex) {
+                chosenIndex = (chosenIndex + 1) % sprites.length;
+            }
+        }
+        // 若近期出现过同款树形，自动翻转到相反朝向，避免肉眼看出重复轮廓
+        let flipX = Math.random() < 0.5 ? 1 : -1;
+        for (let i = recent.length - 1; i >= 0; i--) {
+            if (recent[i].spriteIndex === chosenIndex) {
+                flipX = -recent[i].flipX;
+                break;
+            }
+        }
+        return { spriteIndex: chosenIndex, flipX };
+    }
     spawnRandomTree(band, x) {
         const c = band.config;
         const isTall = c.tallChance !== undefined && Math.random() < c.tallChance;
         const scaleY = isTall
             ? this.randRange(c.tallScaleMin || 1.04, c.tallScaleMax || 1.12)
             : this.randRange(c.scaleYMin, c.scaleYMax);
+        const { spriteIndex, flipX } = this.pickNonRepeatingVariant(band);
         return {
-            spriteIndex: this.pickWeightedSpriteIndex(band.sprites),
+            spriteIndex,
             x,
             scaleY,
-            scaleXMul: this.randRange(0.86, 1.16),
-            flipX: Math.random() < 0.5 ? 1 : -1,
+            scaleXMul: this.randRange(0.80, 1.24),
+            flipX,
+            lean: this.randRange(-0.02, 0.02),
             opacityMul: this.randRange(0.86, 1.08),
             bendMul: this.randRange(0.76, 1.28),
             swayMul: this.randRange(0.82, 1.22),
@@ -877,6 +918,7 @@ class WebGLForestCanvas {
             gl.uniform1i(this.uniforms["u_tex"], 0);
             gl.uniform4f(this.uniforms["u_treeRect"], drawX, topY, drawW, drawH);
             gl.uniform1f(this.uniforms["u_flipX"], tree.flipX);
+            gl.uniform1f(this.uniforms["u_lean"], tree.lean);
             gl.uniform1f(this.uniforms["u_opacity"], Math.min(1.0, c.opacity * sprite.alpha * tree.opacityMul));
             gl.uniform1f(this.uniforms["u_bendAmp"], c.bendAmp * tree.bendMul);
             gl.uniform1f(this.uniforms["u_swayFreq"], c.swayFreq * tree.swayMul);
@@ -978,6 +1020,7 @@ WebGLForestCanvas.FRAG_SRC = `
         // mode == 2 单棵树专用参数
         uniform vec4 u_treeRect;    // (x, topY, width, height) 归一化屏幕坐标
         uniform float u_flipX;      // 1.0 或 -1.0
+        uniform float u_lean;       // 树干自然生长微倾
         // mode == 0 草丛大气压暗参数（越深越偏向背景暗蓝）
         uniform float u_fogAmount;
         // mode == 1 锚定树梢的体积丁达尔光束参数
@@ -1047,7 +1090,7 @@ WebGLForestCanvas.FRAG_SRC = `
                                + sin(u_time * u_swayFreq * 0.53 + u_phase * 0.7) * 0.15;
                 float totalWind = u_wind * 0.72 + swayWave * 0.62;
 
-                float dx = totalWind * u_bendAmp * bendCurve;
+                float dx = totalWind * u_bendAmp * bendCurve + u_lean * h;
                 float dy = abs(dx) * 0.32 * h;
 
                 float sampleY = ly - dy;
@@ -1113,6 +1156,9 @@ class ForestScene {
         this.scrollTarget = 1;
         this.scrollFactor = 1;
         this.scrollClock = 0;
+        this.progressListeners = [];
+        this.loadRatio = 0;
+        this.ready = Promise.resolve();
         this.tick = (now) => {
             if (this.destroyed) {
                 return;
@@ -1508,8 +1554,31 @@ class ForestScene {
                 },
             ]);
         }
+        const canvases = [this.deepCanvas, this.farCanvas, this.midCanvas, this.frontCanvas].filter((c) => c !== null);
+        if (canvases.length > 0) {
+            let done = 0;
+            this.ready = Promise.all(canvases.map((c) => c.ready.then(() => {
+                done++;
+                this.loadRatio = done / canvases.length;
+                for (let i = 0; i < this.progressListeners.length; i++) {
+                    this.progressListeners[i](this.loadRatio);
+                }
+            }))).then(() => {
+                this.loadRatio = 1;
+            });
+        }
+        else {
+            this.loadRatio = 1;
+            this.ready = Promise.resolve();
+        }
         this.lastTime = performance.now();
         this.tick(this.lastTime);
+    }
+    onLoadProgress(cb) {
+        this.progressListeners.push(cb);
+        if (this.loadRatio > 0) {
+            cb(this.loadRatio);
+        }
     }
     bindParallaxElement(el, depthX, depthY) {
         this.parallax.addDomTarget(el, depthX, depthY);
