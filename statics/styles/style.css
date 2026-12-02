@@ -380,6 +380,8 @@ body.mori {
     height: 100vh;
     height: 100dvh;
     overflow: hidden;
+    background-color: #00253d;
+    background-image: linear-gradient(to top, #00253d 0.08%, #005751 100%);
     -webkit-text-size-adjust: 100%;
     overscroll-behavior: none;
 }
