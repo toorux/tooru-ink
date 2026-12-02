@@ -110,6 +110,9 @@ interface DomParallaxTarget {
     el: HTMLElement;
     depthX: number;
     depthY: number;
+    floatAmp: number;
+    floatFreq: number;
+    floatPhase: number;
 }
 
 class ForestParallax {
@@ -117,6 +120,7 @@ class ForestParallax {
     private targetY: number = 0;
     public x: number = 0;
     public y: number = 0;
+    private elapsed: number = 0;
     private domTargets: DomParallaxTarget[] = [];
     private onPointerMove: (e: PointerEvent) => void;
 
@@ -131,26 +135,37 @@ class ForestParallax {
         window.addEventListener("pointermove", this.onPointerMove, { passive: true });
     }
 
-    addDomTarget(el: HTMLElement | null, depthX: number, depthY: number) {
+    addDomTarget(
+        el: HTMLElement | null,
+        depthX: number,
+        depthY: number,
+        floatAmp: number = 0,
+        floatFreq: number = 0.75,
+        floatPhase: number = 0
+    ) {
         if (!el) {
             return;
         }
-        this.domTargets.push({ el, depthX, depthY });
+        el.style.willChange = "transform";
+        this.domTargets.push({ el, depthX, depthY, floatAmp, floatFreq, floatPhase });
     }
 
     update(dt: number) {
-        // 极柔和的电影镜头阻尼，轻微跟随鼠标，不急躁
-        const k = 1 - Math.exp(-1.1 * dt);
+        this.elapsed += dt;
+        // 柔和顺滑的镜头阻尼
+        const k = 1 - Math.exp(-1.6 * dt);
         this.x += (this.targetX - this.x) * k;
         this.y += (this.targetY - this.y) * k;
 
-        // 对齐到物理像素网格，避免 Chrome/Edge 下亚像素 transform 导致文字双线性插值发虚
-        const dpr = window.devicePixelRatio || 1;
         for (let i = 0; i < this.domTargets.length; i++) {
             const t = this.domTargets[i];
-            const tx = Math.round(-this.x * t.depthX * dpr) / dpr;
-            const ty = Math.round(-this.y * t.depthY * dpr) / dpr;
-            t.el.style.transform = `translate(${tx}px, ${ty}px)`;
+            const floatY = t.floatAmp > 0
+                ? Math.sin(this.elapsed * t.floatFreq + t.floatPhase) * t.floatAmp
+                  + Math.sin(this.elapsed * t.floatFreq * 0.53 + t.floatPhase * 1.7) * (t.floatAmp * 0.35)
+                : 0;
+            const tx = (-this.x * t.depthX).toFixed(3);
+            const ty = (-this.y * t.depthY + floatY).toFixed(3);
+            t.el.style.transform = `translate3d(${tx}px, ${ty}px, 0)`;
         }
     }
 
@@ -1823,8 +1838,15 @@ class ForestScene {
         }
     }
 
-    bindParallaxElement(el: HTMLElement | null, depthX: number, depthY: number) {
-        this.parallax.addDomTarget(el, depthX, depthY);
+    bindParallaxElement(
+        el: HTMLElement | null,
+        depthX: number,
+        depthY: number,
+        floatAmp: number = 0,
+        floatFreq: number = 0.75,
+        floatPhase: number = 0
+    ) {
+        this.parallax.addDomTarget(el, depthX, depthY, floatAmp, floatFreq, floatPhase);
     }
 
     private tick = (now: number) => {

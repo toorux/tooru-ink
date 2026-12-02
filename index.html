@@ -173,7 +173,7 @@
 
     const inks = document.getElementById('inks');
     inks.innerHTML = "";
-    const inkOpacities = [0.94, 0.80];
+    const inkOpacities = [0.96, 0.88];
     for (let i = 0; i < inkTextList.length; i++) {
         const content = document.createElement('div');
         content.className = 'content heti heti--vertical';
@@ -202,10 +202,11 @@
         }
         const depth = 0.6 + 0.2 * i;
         inks.append(content);
-        forestScene.bindParallaxElement(content, 1.8 * depth, 8 * depth);
+        // 错开相位与周期，让两段诗句默认就带有轻柔、不同步的自然上下呼吸浮动，并叠加平滑鼠标视差
+        forestScene.bindParallaxElement(content, 2.2 * depth, 9 * depth, 4.5 + i * 1.4, 0.78 - i * 0.14, i * 2.15);
     }
     const inkmContent = document.querySelector('#inkm .content');
-    forestScene.bindParallaxElement(inkmContent, 1, 6);
+    forestScene.bindParallaxElement(inkmContent, 1, 6, 3.8, 0.72, 0.6);
 
     // 初始加载过渡：同一 rAF 物理循环驱动悬浮待机 -> 无缝接管迎风吹起、3D 翻滚放大掠过镜头 -> 淡入内部画幅
     (function initPreloader() {

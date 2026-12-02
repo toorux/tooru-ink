@@ -645,13 +645,32 @@ body.mori #leaves0 {
 .mori .inks {
     padding: 0;
     pointer-events: none;
-    color: #93e0c2;
+    color: #cfece2;
+}
+
+/* PC 端诗句背后的无框羽化暗雾（纯渐变零 backdrop-filter 回读开销，保持满帧丝滑） */
+.mori #inks::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: clamp(320px, 34vw, 560px);
+    height: 88%;
+    pointer-events: none;
+    z-index: 0;
+    background: radial-gradient(
+        ellipse 66% 60% at 36% 43%,
+        rgba(3, 18, 30, 0.56) 0%,
+        rgba(3, 18, 30, 0.30) 48%,
+        rgba(3, 18, 30, 0) 100%
+    );
 }
 
 .mori .inks .content {
+    z-index: 1;
     padding: 7.5vh 0 0 5.5vw;
     font-family: "Noto Serif SC", "Source Han Serif SC", "Songti SC", "STSong", "SimSun", Georgia, serif;
-    text-shadow: 0 2px 12px rgba(0, 16, 28, 0.65);
+    text-shadow: 0 2px 14px rgba(0, 14, 26, 0.72);
     -webkit-font-smoothing: antialiased;
 }
 
@@ -663,6 +682,10 @@ body.mori #leaves0 {
     font-size: clamp(13px, 1.95vh, 18.5px);
     line-height: 1.95;
     letter-spacing: 0.18em;
+}
+
+.mori .ink-item > span:first-child {
+    text-indent: 1.18em;
 }
 
 .mori .v-q {

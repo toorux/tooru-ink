@@ -19,6 +19,7 @@ class ForestParallax {
         this.targetY = 0;
         this.x = 0;
         this.y = 0;
+        this.elapsed = 0;
         this.domTargets = [];
         this.onPointerMove = (e) => {
             const w = window.innerWidth || 1;
@@ -29,24 +30,28 @@ class ForestParallax {
         // 仅监听移动，不在 pointerleave 时归位，鼠标移出窗口后自然停留在当前视角
         window.addEventListener("pointermove", this.onPointerMove, { passive: true });
     }
-    addDomTarget(el, depthX, depthY) {
+    addDomTarget(el, depthX, depthY, floatAmp = 0, floatFreq = 0.75, floatPhase = 0) {
         if (!el) {
             return;
         }
-        this.domTargets.push({ el, depthX, depthY });
+        el.style.willChange = "transform";
+        this.domTargets.push({ el, depthX, depthY, floatAmp, floatFreq, floatPhase });
     }
     update(dt) {
-        // 极柔和的电影镜头阻尼，轻微跟随鼠标，不急躁
-        const k = 1 - Math.exp(-1.1 * dt);
+        this.elapsed += dt;
+        // 柔和顺滑的镜头阻尼
+        const k = 1 - Math.exp(-1.6 * dt);
         this.x += (this.targetX - this.x) * k;
         this.y += (this.targetY - this.y) * k;
-        // 对齐到物理像素网格，避免 Chrome/Edge 下亚像素 transform 导致文字双线性插值发虚
-        const dpr = window.devicePixelRatio || 1;
         for (let i = 0; i < this.domTargets.length; i++) {
             const t = this.domTargets[i];
-            const tx = Math.round(-this.x * t.depthX * dpr) / dpr;
-            const ty = Math.round(-this.y * t.depthY * dpr) / dpr;
-            t.el.style.transform = `translate(${tx}px, ${ty}px)`;
+            const floatY = t.floatAmp > 0
+                ? Math.sin(this.elapsed * t.floatFreq + t.floatPhase) * t.floatAmp
+                    + Math.sin(this.elapsed * t.floatFreq * 0.53 + t.floatPhase * 1.7) * (t.floatAmp * 0.35)
+                : 0;
+            const tx = (-this.x * t.depthX).toFixed(3);
+            const ty = (-this.y * t.depthY + floatY).toFixed(3);
+            t.el.style.transform = `translate3d(${tx}px, ${ty}px, 0)`;
         }
     }
     destroy() {
@@ -1580,8 +1585,8 @@ class ForestScene {
             cb(this.loadRatio);
         }
     }
-    bindParallaxElement(el, depthX, depthY) {
-        this.parallax.addDomTarget(el, depthX, depthY);
+    bindParallaxElement(el, depthX, depthY, floatAmp = 0, floatFreq = 0.75, floatPhase = 0) {
+        this.parallax.addDomTarget(el, depthX, depthY, floatAmp, floatFreq, floatPhase);
     }
     destroy() {
         this.destroyed = true;
