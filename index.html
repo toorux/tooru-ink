@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
     <meta name="theme-color" content="#005751">
     <title>I'm Tooru</title>
     <link rel="stylesheet" href="./statics/styles/normalize.css">
@@ -23,17 +23,15 @@
     <div id="mori" class="pos-relative">
 
         <div class="window-size filter pos-absolute pos-all-0 bg"></div>
-        <div data-depth="0.8" class="filter shrub deep-0"></div>
-        <div data-depth="0" class="filter pos-absolute pos-all-0"  id="leaves3" style="opacity: 0.4;"></div>
-        <div data-depth="1" class="filter pos-absolute pos-all-0 tree1"></div>
-        <div data-depth="0.8" class="filter shrub deep-1"></div>
-        <div data-depth="0.6" class="filter pos-absolute pos-all-0 tree2"></div>
-        <div data-depth="0.1" class="light"></div>
-        <div data-depth="0" class="filter pos-absolute pos-all-0"  id="leaves2" style="opacity: 0.6;"></div>
-        <div data-depth="0.4" class="filter shrub deep-2"></div>
-        <div data-depth="0.2" class="filter pos-absolute pos-all-0 tree3"></div>
-        <div data-depth="0.1" class="filter shrub"></div>
-        <div data-depth="0" class="filter pos-absolute pos-all-0"  id="leaves1" style="opacity: 0.8"></div>
+        <div class="filter pos-absolute pos-all-0" id="leaves5" style="opacity: 0.24;"></div>
+        <div class="filter pos-absolute pos-all-0" id="forest-deep"></div>
+        <div class="filter pos-absolute pos-all-0" id="leaves4" style="opacity: 0.36;"></div>
+        <div class="filter pos-absolute pos-all-0" id="forest-far"></div>
+        <div class="filter pos-absolute pos-all-0" id="leaves3" style="opacity: 0.50;"></div>
+        <div class="filter pos-absolute pos-all-0" id="forest-mid"></div>
+        <div class="filter pos-absolute pos-all-0" id="leaves2" style="opacity: 0.68;"></div>
+        <div class="filter pos-absolute pos-all-0" id="forest-front"></div>
+        <div class="filter pos-absolute pos-all-0" id="leaves1" style="opacity: 0.85;"></div>
 
     </div>
 </div>
@@ -66,25 +64,20 @@
         </div>
         <div data-depth="0" class="pos-absolute pos-all-0 me">
             <div class="content filter full-size">
-                <div class="full-size">
+                <div class="full-size me-layout">
                     <header class="header">
                         <h1>TOORU</h1>
-                        <h2>「彻<span class="right-bracket">」</span></h2>
-                        <div>
-                            <p class=" heti">
-                                名字来自于「挪威的森林」中主角「渡边彻」<br/>
-                                我一般使用「咸鱼」这个名字。<br/>
-                            </p>
-                        </div>
+                        <h2>「彻」</h2>
+                        <div class="header-divider"></div>
+                        <p class="heti bio">
+                            名字来自于「挪威的森林」中主角「渡边彻」<br/>
+                            我一般使用「咸鱼」这个名字
+                        </p>
                     </header>
                     <div class="heti info">
-                        <h3>「 C O N T A C T 」</h3>
-                        <div class=" links">
+                        <h3>「CONTACT」</h3>
+                        <div class="links">
                             <a href="mailto:contact@tooru.ink">CONTACT@TOORU.INK</a>
-                        </div>
-                        <h3 style="opacity: 0.8" class="friend">「 L I K N S 」</h3>
-                        <div style="opacity: 0.8" class="friend links">
-                            <a href="http://blog.ll00.cn">零零博客</a>
                         </div>
                         <div class="m-ink links">
                             <p class="ink-item">
@@ -92,19 +85,9 @@
                                 <span style="display: block">那小小的光点总是同指尖保持着一点点不可触及的距离」</span>
                             </p>
                         </div>
-
-
-<!--                        <div class="pos-absolute pos-all-0 filter inks" id="inkb">-->
-<!--                            <div class="content heti heti&#45;&#45;vertical"  data-depth="0.5">-->
-<!--                                <p class="ink-item">-->
-<!--                                    <span style="display: block">「我几次朝着夜幕伸出手去，指尖毫无所触</span>-->
-<!--                                    <span style="display: block">那小小的光点总是同指尖保持着一点点不可触及的距离」</span>-->
-<!--                                </p>-->
-<!--                            </div>-->
-<!--                        </div>-->
                     </div>
                 </div>
-                <h2 class="cn-name-m">「彻<span class="right-bracket">」</span></h2>
+                <h2 class="cn-name-m">「彻」</h2>
             </div>
         </div>
     </div>
@@ -118,32 +101,48 @@
 </footer>
 
 <script src="./statics/scripts/vue.js"></script>
-<script src="./statics/scripts/parallax.min.js"></script>
 <script src="./statics/scripts/fall.js"></script>
+<script src="./statics/scripts/forest.js"></script>
 <script>
 
 
     /** @type {FallItem[]} */
-    const leaves = [];
+    const leavesMist = [];
+    const leavesDeep = [];
+    const leavesFar = [];
+    const leavesMid = [];
+    const leavesNear = [];
     for (let i = 1; i <= 5; i++) {
         let path = `./statics/imgs/leaves/leaves${i}.svg`;
-        leaves.push(new FallItem(path, 15, undefined, true))
+        leavesMist.push(new FallItem(path, 6, undefined, true));
+        leavesDeep.push(new FallItem(path, 8, undefined, true));
+        leavesFar.push(new FallItem(path, 11, undefined, true));
+        leavesMid.push(new FallItem(path, 15, undefined, true));
+        leavesNear.push(new FallItem(path, 19, undefined, true));
     }
 
+    const leaves5 = document.getElementById("leaves5")
+    const fall5 = new Fall(leaves5, leavesMist, 22, 9.2)
+
+    const leaves4 = document.getElementById("leaves4")
+    const fall4 = new Fall(leaves4, leavesDeep, 22, 7.6)
+
     const leaves3 = document.getElementById("leaves3")
-    const fall3 = new Fall(leaves3, leaves, 30, 5)
+    const fall3 = new Fall(leaves3, leavesFar, 20, 6.0)
 
     const leaves2 = document.getElementById("leaves2")
-    const fall2 = new Fall(leaves2, leaves, 30, 5)
+    const fall2 = new Fall(leaves2, leavesMid, 15, 4.5)
 
     const leaves1 = document.getElementById("leaves1")
-    const fall1 = new Fall(leaves1, leaves, 15, 5)
+    const fall1 = new Fall(leaves1, leavesNear, 8, 3.5)
 
-
-    const mori = document.getElementById('mori');
-    const parallaxInstance = new Parallax(mori, {
-        limitY: 0
-    });
+    // WebGL 柔体风吹森林（4 组画布穿插 5 层落叶，第 3~6 层内置透视景深丁达尔光）+ 原生平滑鼠标视差
+    const forestScene = new ForestScene(
+        document.getElementById("forest-deep"),
+        document.getElementById("forest-far"),
+        document.getElementById("forest-mid"),
+        document.getElementById("forest-front")
+    );
 
 
     const inkTextList = [
@@ -154,15 +153,14 @@
 
     const inks = document.getElementById('inks');
     inks.innerHTML = "";
+    const inkOpacities = [0.94, 0.82, 0.72];
     for (let i = 0; i < inkTextList.length; i++) {
         const content = document.createElement('div');
         content.className = 'content heti heti--vertical';
         for (let j = 0; j < inkTextList.length; j++) {
             const p = document.createElement('p');
             p.className = 'ink-item';
-            if (j != i) {
-                p.style.opacity = '0';
-            }
+            p.style.opacity = j === i ? String(inkOpacities[i] || 0.85) : '0';
             for (const text of inkTextList[j]) {
                 const span = document.createElement('span');
                 span.innerText = text;
@@ -171,21 +169,12 @@
             }
             content.append(p);
         }
-        content.setAttribute("data-depth", `${0.6 + 0.2 * i}`);
+        const depth = 0.6 + 0.2 * i;
         inks.append(content);
+        forestScene.bindParallaxElement(content, 1.8 * depth, 8 * depth);
     }
-    const instance = new Parallax(inks, {limitX: 1, limitY: 15, frictionY: 0.05});
-    const inkm = document.getElementById('inkm');
-    const inkb = document.getElementById('inkb');
-    const instanceM = new Parallax(inkm, {limitX: 1, limitY: 15, frictionY: 0.05});
-    const instanceB = new Parallax(inkb, {limitX: 1, limitY: 15, frictionY: 0.05});
-
-
-    window.addEventListener("load",function() {
-        setTimeout(function(){
-            window.scrollTo(0, 1);
-        }, 1000);
-    });
+    const inkmContent = document.querySelector('#inkm .content');
+    forestScene.bindParallaxElement(inkmContent, 1, 6);
 
 </script>
 </body>
