@@ -41,24 +41,20 @@
         <div class="pos-absolute pos-all-0 filter inks" id="inks">
             <div class="content heti heti--vertical" >
                 <p class="ink-item">
-                    <span style="display: block">「倘若周围一片漆黑</span>
-                    <span style="display: block">那就只能静待眼睛习惯黑暗」</span>
+                    <span style="display: block">「何夜无月<span class="v-q">?</span>何处无竹柏<span class="v-q">?</span></span>
+                    <span style="display: block">但少闲人如吾两人者耳」</span>
                 </p>
                 <p class="ink-item">
-                    <span style="display: block">「哪儿有人会喜欢孤独</span>
-                    <span style="display: block">只是害怕失望罢了」</span>
-                </p>
-                <p class="ink-item">
-                    <span style="display: block">「我几次朝着夜幕伸出手去，指尖毫无所触</span>
-                    <span style="display: block">那小小的光点总是同指尖保持着一点点不可触及的距离」</span>
+                    <span style="display: block">「我步入丛林，因为我希望生活得从容</span>
+                    <span style="display: block">只面对生活最本质的事实，以免临终时才发现自己未曾活过」</span>
                 </p>
             </div>
         </div>
         <div class="pos-absolute pos-all-0 filter inks" id="inkm">
             <div class="content heti heti--vertical"  data-depth="0.5">
                 <p class="ink-item">
-                    <span style="display: block">「我几次朝着夜幕伸出手去，指尖毫无所触</span>
-                    <span style="display: block">那小小的光点总是同指尖保持着一点点不可触及的距离」</span>
+                    <span style="display: block">「何夜无月<span class="v-q">?</span>何处无竹柏<span class="v-q">?</span></span>
+                    <span style="display: block">但少闲人如吾两人者耳」</span>
                 </p>
             </div>
         </div>
@@ -66,23 +62,22 @@
             <div class="content filter full-size">
                 <div class="full-size me-layout">
                     <header class="header">
-                        <h1>TOORU</h1>
                         <h2>「彻」</h2>
                         <div class="header-divider"></div>
                         <p class="heti bio">
-                            名字来自于「挪威的森林」中主角「渡边彻」<br/>
-                            我一般使用「咸鱼」这个名字
+                            这里有我的名字、邮箱，还有一片森林。<br/>
+                            很高兴你路过这里。
                         </p>
                     </header>
                     <div class="heti info">
                         <h3>「CONTACT」</h3>
                         <div class="links">
-                            <a href="mailto:contact@tooru.ink">CONTACT@TOORU.INK</a>
+                            <a href="mailto:contact@tooru.ink">contact@tooru.ink</a>
                         </div>
                         <div class="m-ink links">
                             <p class="ink-item">
-                                <span style="display: block">「我几次朝着夜幕伸出手去，指尖毫无所触</span>
-                                <span style="display: block">那小小的光点总是同指尖保持着一点点不可触及的距离」</span>
+                                <span style="display: block">「何夜无月<span class="v-q">?</span>何处无竹柏<span class="v-q">?</span></span>
+                                <span style="display: block">但少闲人如吾两人者耳」</span>
                             </p>
                         </div>
                     </div>
@@ -146,14 +141,13 @@
 
 
     const inkTextList = [
-        ["「倘若周围一片漆黑", "那就只能静待眼睛习惯黑暗」"],
-        ["「哪儿有人会喜欢孤独", "只是害怕失望罢了」"],
-        ["「我几次朝着夜幕伸出手去，指尖毫无所触", "那小小的光点总是同指尖保持着一点点不可触及的距离」"],
+        ["「何夜无月？何处无竹柏？", "但少闲人如吾两人者耳」"],
+        ["「我步入丛林，因为我希望生活得从容", "只面对生活最本质的事实，以免临终时才发现自己未曾活过」"],
     ]
 
     const inks = document.getElementById('inks');
     inks.innerHTML = "";
-    const inkOpacities = [0.94, 0.82, 0.72];
+    const inkOpacities = [0.94, 0.80];
     for (let i = 0; i < inkTextList.length; i++) {
         const content = document.createElement('div');
         content.className = 'content heti heti--vertical';
@@ -163,7 +157,18 @@
             p.style.opacity = j === i ? String(inkOpacities[i] || 0.85) : '0';
             for (const text of inkTextList[j]) {
                 const span = document.createElement('span');
-                span.innerText = text;
+                const parts = text.split(/[？?]/);
+                for (let k = 0; k < parts.length; k++) {
+                    if (parts[k]) {
+                        span.append(document.createTextNode(parts[k]));
+                    }
+                    if (k < parts.length - 1) {
+                        const q = document.createElement('span');
+                        q.className = 'v-q';
+                        q.textContent = '?';
+                        span.append(q);
+                    }
+                }
                 span.setAttribute('style', 'display: block');
                 p.append(span)
             }
