@@ -134,7 +134,6 @@ class ForestParallax {
         if (!el) {
             return;
         }
-        el.style.willChange = "transform";
         this.domTargets.push({ el, depthX, depthY });
     }
 
@@ -144,11 +143,13 @@ class ForestParallax {
         this.x += (this.targetX - this.x) * k;
         this.y += (this.targetY - this.y) * k;
 
+        // 对齐到物理像素网格，避免 Chrome/Edge 下亚像素 transform 导致文字双线性插值发虚
+        const dpr = window.devicePixelRatio || 1;
         for (let i = 0; i < this.domTargets.length; i++) {
             const t = this.domTargets[i];
-            const tx = (-this.x * t.depthX).toFixed(2);
-            const ty = (-this.y * t.depthY).toFixed(2);
-            t.el.style.transform = `translate3d(${tx}px, ${ty}px, 0)`;
+            const tx = Math.round(-this.x * t.depthX * dpr) / dpr;
+            const ty = Math.round(-this.y * t.depthY * dpr) / dpr;
+            t.el.style.transform = `translate(${tx}px, ${ty}px)`;
         }
     }
 

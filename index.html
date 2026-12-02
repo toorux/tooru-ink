@@ -38,7 +38,7 @@
 
 <div class="pos-absolute pos-all-0">
     <div class="body pos-relative">
-        <div class="pos-absolute pos-all-0 filter inks" id="inks">
+        <div class="pos-absolute pos-all-0 inks" id="inks">
             <div class="content heti heti--vertical" >
                 <p class="ink-item">
                     <span style="display: block">「何夜无月<span class="v-q">?</span>何处无竹柏<span class="v-q">?</span></span>
@@ -50,7 +50,7 @@
                 </p>
             </div>
         </div>
-        <div class="pos-absolute pos-all-0 filter inks" id="inkm">
+        <div class="pos-absolute pos-all-0 inks" id="inkm">
             <div class="content heti heti--vertical"  data-depth="0.5">
                 <p class="ink-item">
                     <span style="display: block">「何夜无月<span class="v-q">?</span>何处无竹柏<span class="v-q">?</span></span>
@@ -95,7 +95,8 @@
     Copyright &copy; 2022 <a href="//tooru.ink">Tooru</a> - 咸鱼「彻」. All rights reserved.
 </footer>
 
-<script src="./statics/scripts/vue.js"></script>
+<div class="window-size pos-absolute pos-all-0 filter" id="leaves0"></div>
+
 <script src="./statics/scripts/fall.js"></script>
 <script src="./statics/scripts/forest.js"></script>
 <script>
@@ -107,6 +108,7 @@
     const leavesFar = [];
     const leavesMid = [];
     const leavesNear = [];
+    const leavesBreakout = [];
     for (let i = 1; i <= 5; i++) {
         let path = `./statics/imgs/leaves/leaves${i}.svg`;
         leavesMist.push(new FallItem(path, 6, undefined, true));
@@ -114,10 +116,11 @@
         leavesFar.push(new FallItem(path, 11, undefined, true));
         leavesMid.push(new FallItem(path, 15, undefined, true));
         leavesNear.push(new FallItem(path, 19, undefined, true));
+        leavesBreakout.push(new FallItem(path, 30, undefined, true));
     }
 
     const leaves5 = document.getElementById("leaves5")
-    const fall5 = new Fall(leaves5, leavesMist, 22, 9.2)
+    const fall5 = new Fall(leaves5, leavesMist, 36, 9.2)
 
     const leaves4 = document.getElementById("leaves4")
     const fall4 = new Fall(leaves4, leavesDeep, 22, 7.6)
@@ -130,6 +133,16 @@
 
     const leaves1 = document.getElementById("leaves1")
     const fall1 = new Fall(leaves1, leavesNear, 8, 3.5)
+
+    // 最前层破框大落叶：从 #mori 画幅顶部内侧出现，可自由飘出卡片左/右/底边，数量极少且间歇留白
+    const leaves0 = document.getElementById("leaves0")
+    const moriCard = document.getElementById("mori")
+    const fall0 = new Fall(leaves0, leavesBreakout, 2, 2.7, {
+        spawnBoundsEl: moriCard,
+        initialDelayRange: [2.2, 12.0],
+        respawnDelayRange: [7.0, 18.0],
+        fixedDensity: true,
+    })
 
     // WebGL 柔体风吹森林（4 组画布穿插 5 层落叶，第 3~6 层内置透视景深丁达尔光）+ 原生平滑鼠标视差
     const forestScene = new ForestScene(

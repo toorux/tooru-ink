@@ -79,7 +79,7 @@ class Fall {
         Fall.imageCache.set(path, promise);
         return promise;
     }
-    constructor(container, items, density, speed) {
+    constructor(container, items, density, speed, options) {
         this.cw = 0;
         this.ch = 0;
         this.dpr = 1;
@@ -105,11 +105,27 @@ class Fall {
             this.elapsed += dt;
             const ctx = this.ctx;
             ctx.clearRect(0, 0, this.cw, this.ch);
+            // 若配置了 spawnBoundsEl，则只裁剪其顶边以上区域：确保树叶从画幅顶部出现，但左/右/底边可自由飘出卡片外
+            const spawnBounds = this.getSpawnRect();
+            if (spawnBounds) {
+                ctx.save();
+                ctx.beginPath();
+                ctx.rect(0, spawnBounds.top, this.cw, Math.max(0, this.ch - spawnBounds.top));
+                ctx.clip();
+            }
             const marginX = Math.max(80, this.cw * 0.18);
             const marginBottom = Math.max(60, this.ch * 0.12);
             const speedFactor = 5 / Math.max(0.5, this.speed);
             for (let i = 0; i < this.particles.length; i++) {
                 const p = this.particles[i];
+                if (p.cooldown > 0) {
+                    p.cooldown -= dt;
+                    if (p.cooldown <= 0) {
+                        p.cooldown = 0;
+                        this.placeParticleAtSpawnTop(p);
+                    }
+                    continue;
+                }
                 const sprite = this.sprites[p.spriteIndex];
                 const baseSize = this.computeBaseDrawSize(sprite.item, sprite.aspect);
                 const drawW = baseSize.w * p.scale;
@@ -195,11 +211,15 @@ class Fall {
                 ctx.drawImage(sprite.canvas, -drawW * 0.5, -drawH * 0.5, drawW, drawH);
                 ctx.restore();
             }
+            if (spawnBounds) {
+                ctx.restore();
+            }
         };
         this.container = container;
         this.items = items;
         this.density = density || 20;
         this.speed = speed || 5;
+        this.options = options || {};
         this.windSeed = Fall.randomFloat(0, Math.PI * 2);
         this.canvas = document.createElement("canvas");
         this.canvas.style.position = "absolute";
@@ -261,8 +281,40 @@ class Fall {
      * 按容器宽度按比例调节落叶数量（桌面端 >=1000px 保持 100%，移动端窄屏自动按面积缩减，既防拥挤又省电）
      */
     getEffectiveDensity() {
+        if (this.options.fixedDensity) {
+            return Math.max(1, this.density);
+        }
         const factor = Math.max(0.38, Math.min(1.0, this.cw / 1000));
         return Math.max(3, Math.round(this.density * factor));
+    }
+    getSpawnRect() {
+        const el = this.options.spawnBoundsEl;
+        if (!el) {
+            return null;
+        }
+        const containerRect = this.container.getBoundingClientRect();
+        const boundsRect = el.getBoundingClientRect();
+        return {
+            left: boundsRect.left - containerRect.left,
+            top: boundsRect.top - containerRect.top,
+            right: boundsRect.right - containerRect.left,
+            bottom: boundsRect.bottom - containerRect.top,
+            width: boundsRect.width,
+            height: boundsRect.height,
+        };
+    }
+    placeParticleAtSpawnTop(p) {
+        const rect = this.getSpawnRect();
+        if (!rect || rect.width <= 0) {
+            return;
+        }
+        const sprite = this.sprites[p.spriteIndex];
+        const baseSize = this.computeBaseDrawSize(sprite.item, sprite.aspect);
+        const maxDim = Math.max(baseSize.w, baseSize.h) * p.scale;
+        const cornerPad = Math.min(34, rect.width * 0.12);
+        p.x = Fall.randomFloat(rect.left + cornerPad, rect.right - cornerPad);
+        // 严格位于卡片顶边上方一点点（顶边以上被 clip 裁剪不可见），确保向下自然从卡片顶部内侧飘出
+        p.y = rect.top - maxDim * 0.62;
     }
     syncParticleDensity() {
         if (this.sprites.length === 0) {
@@ -373,9 +425,23 @@ class Fall {
         const baseVy = Fall.randomFloat(18, 33) * speedFactor * heightNorm * (0.85 + 0.3 * scale);
         const dir = sprite.item.dir !== undefined ? sprite.item.dir : 0.65;
         const currentWind = this.getWind(this.elapsed, dir, this.cw * 0.5, this.ch * 0.5);
+        const spawnRect = this.getSpawnRect();
         let x;
         let y;
-        if (isInit) {
+        let cooldown = 0;
+        if (spawnRect && spawnRect.width > 0) {
+            const maxDim = Math.max(drawW, drawH);
+            const cornerPad = Math.min(34, spawnRect.width * 0.12);
+            x = Fall.randomFloat(spawnRect.left + cornerPad, spawnRect.right - cornerPad);
+            y = spawnRect.top - maxDim * 0.62;
+            if (isInit && this.options.initialDelayRange) {
+                cooldown = Fall.randomFloat(this.options.initialDelayRange[0], this.options.initialDelayRange[1]);
+            }
+            else if (!isInit && this.options.respawnDelayRange) {
+                cooldown = Fall.randomFloat(this.options.respawnDelayRange[0], this.options.respawnDelayRange[1]);
+            }
+        }
+        else if (isInit) {
             // 初始将部分树叶分布在屏幕上方视野外，随时间自然飘入，避免首屏过于密集
             x = Fall.randomFloat(-drawW, this.cw + drawW);
             y = Fall.randomFloat(-this.ch * 0.85, this.ch * 0.95);
@@ -427,6 +493,7 @@ class Fall {
             windSensitivity: Fall.randomFloat(0.65, 1.4),
             alpha: Fall.randomFloat(0.78, 1.0),
             dir,
+            cooldown,
         };
     }
     resetParticle(p) {
@@ -457,6 +524,7 @@ class Fall {
         p.windSensitivity = next.windSensitivity;
         p.alpha = next.alpha;
         p.dir = next.dir;
+        p.cooldown = next.cooldown;
     }
     destroy() {
         this.destroyed = true;

@@ -12,13 +12,6 @@
     --contentShadow2: rgba(4, 79, 107, 0.8);
 }
 
-.sakura {
-    --textColor: rgb(255, 237, 237);
-    --textShadow: rgb(127, 80, 80);
-    --contentShadow1: #d9c2c2;
-    --contentShadow2: #ffffff;
-}
-
 html, body {
     height: 100%;
     padding: 0;
@@ -101,16 +94,6 @@ h2 {
 .info h3 {
     line-height: 20px;
     margin-bottom: 6px;
-}
-
-
-
-.sakura h1 {
-    font-size: 5.4vw;
-}
-
-.sakura h2 {
-    font-size: 3.4vw;
 }
 
 
@@ -493,12 +476,14 @@ body.mori {
 .mori .inks {
     padding: 0;
     pointer-events: none;
+    color: #93e0c2;
 }
 
 .mori .inks .content {
     padding: 7.5vh 0 0 5.5vw;
     font-family: "Noto Serif SC", "Source Han Serif SC", "Songti SC", "STSong", "SimSun", Georgia, serif;
-    text-shadow: 0 2px 14px rgba(0, 16, 28, 0.8), 0 0 4px rgba(0, 24, 38, 0.65);
+    text-shadow: 0 2px 12px rgba(0, 16, 28, 0.65);
+    -webkit-font-smoothing: antialiased;
 }
 
 .mori .inks .content p {
@@ -540,20 +525,12 @@ body.mori {
     filter: hue-rotate(30deg) brightness(90%) saturate(80%) blur(0.35px);
 }
 
-.sakura #leaves3 {
-    filter: blur(2px);
-}
-
-.sakura #leaves2 {
-    filter: blur(1px);
-}
-
-.sakura .tree {
-    filter: hue-rotate(170deg) saturate(20%);
-}
-
-.sakura .shrub {
-    filter: hue-rotate(60deg) saturate(80%);
+.mori #leaves0 {
+    z-index: 1200;
+    pointer-events: none;
+    overflow: hidden;
+    opacity: 0.94;
+    filter: hue-rotate(30deg) brightness(94%) saturate(84%) drop-shadow(0 8px 14px rgba(0, 14, 24, 0.34));
 }
 
 .tree1 {
@@ -562,89 +539,6 @@ body.mori {
 
 .tree2 {
     filter: blur(4px);
-}
-
-.hana-container {
-    width: 100vw;
-    height: 100vh;
-    left: -5vw !important;
-    top: 8vh !important;
-}
-
-.hana {
-    position: absolute;
-    width: 20%;
-}
-
-.hana1 {
-    width: 60vw;
-    transform: rotate(15deg);
-    transform-origin: left bottom;
-    top: -10vw !important;
-    z-index: 2;
-}
-
-.hana2 {
-    width: 15vw;
-    transform: rotate(25deg);
-    transform-origin: bottom center;
-    left: 1vw !important;
-    top: 0vw !important;
-    z-index: 1;
-}
-
-.hana3 {
-    width: 15vw;
-    /*transform: rotate(35deg);*/
-    transform-origin: bottom center;
-    left: 6vw;
-    top: 18vw;
-    z-index: 3;
-}
-
-.hana4 {
-    width: 20vw;
-    transform-origin: bottom center;
-    left: 32vw !important;
-    top: 10vw !important;
-    z-index: 4;
-}
-
-.hana5 {
-    width: 15vw;
-    transform: rotate(30deg);
-    transform-origin: bottom center;
-    left: 38vw !important;
-    top: 5vw !important;
-    z-index: 4;
-}
-
-.hana6 {
-    width: 40vw;
-    transform: rotate(0deg);
-    transform-origin: left bottom;
-    top: 3vw !important;
-    left: -5vw !important;
-    z-index: -1;
-    filter: blur(5px);
-}
-
-.hana7 {
-    width: 18vw;
-    transform: rotate(80deg);
-    transform-origin: bottom center;
-    left: -10vw !important;
-    top: -5vw !important;
-    z-index: -1;
-    filter: blur(5px);
-}
-
-.sakura footer {
-    color: #333;
-}
-
-.sakura footer a {
-    color: #666;
 }
 
 
